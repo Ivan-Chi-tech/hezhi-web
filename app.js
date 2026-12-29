@@ -43,7 +43,9 @@ function item(f) {
   if (/\.(pdf|png|jpe?g|gif|webp|mp4|webm|txt)$/i.test(name)) {
     const preview = element('a','预览')
     preview.className = 'resource-link resource-link--preview'
-    preview.href = url
+    const phone = /Android|iPhone|iPad|Mobile|MicroMessenger/i.test(navigator.userAgent)
+    preview.href = phone && /\.pdf$/i.test(name) && base.startsWith('https://')
+      ? 'viewer.html?f=' + encodeURIComponent(new URL(url).pathname) : url
     preview.target = '_blank'
     preview.rel = 'noopener'
     actions.append(preview)

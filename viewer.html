@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF 预览 · 核知有径</title>
+<style>
+body{margin:0;background:#525a66;font:14px/1.6 system-ui,sans-serif}
+header{position:sticky;top:0;display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:#071e46;color:#fff}
+header a{color:#e8c17c;text-decoration:none;white-space:nowrap}
+.page{margin:8px auto;width:calc(100% - 16px);max-width:900px;background:#fff}
+canvas{display:block;width:100%}
+</style>
+</head>
+<body>
+<header><span id="msg">正在加载…</span><a id="dl" download>下载原文件</a></header>
+<main id="pages"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(async () => {
+  const msg = document.getElementById('msg')
+  try {
+    const url = new URL(new URLSearchParams(location.search).get('f') || '', location.origin)
+    if (url.origin !== location.origin || !url.pathname.startsWith('/dl/')) throw new Error('链接无效')
+    document.getElementById('dl').href = url.pathname
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+    const assets = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/'
+    const task = pdfjsLib.getDocument({url:url.pathname, isEvalSupported:false,
+      cMapUrl:assets+'cmaps/', cMapPacked:true, standardFontDataUrl:assets+'standard_fonts/'})
+    task.onProgress = p => { if (p.total) msg.textContent = '正在加载 ' + Math.min(100, Math.round(p.loaded/p.total*100)) + '%' }
+    const pdf = await task.promise
+    msg.textContent = '共 ' + pdf.numPages + ' 页'
+    const first = (await pdf.getPage(1)).getViewport({scale:1})
+    // 只绘制屏幕附近的页面，避免手机内存不足
+    const watcher = new IntersectionObserver(list => list.forEach(async e => {
+      const box = e.target
+      if (!e.isIntersecting) { box.replaceChildren(); box.dataset.on = ''; return }
+      if (box.dataset.on) return
+      box.dataset.on = '1'
+      const page = await pdf.getPage(Number(box.dataset.n))
+      const base = page.getViewport({scale:1})
+      const scale = box.clientWidth * Math.min(devicePixelRatio, 2) / base.width
+      const view = page.getViewport({scale})
+      const canvas = document.createElement('canvas')
+      canvas.width = view.width
+      canvas.height = view.height
+      box.style.aspectRatio = base.width + '/' + base.height
+      box.replaceChildren(canvas)
+      await page.render({canvasContext:canvas.getContext('2d'), viewport:view}).promise
+    }), {rootMargin:'800px'})
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const box = document.createElement('div')
+      box.className = 'page'
+      box.dataset.n = n
+      box.style.aspectRatio = first.width + '/' + first.height
+      document.getElementById('pages').append(box)
+      watcher.observe(box)
+    }
+  } catch (e) {
+    msg.textContent = '预览失败，请下载查看'
+  }
+})()
+</script>
+</body>
+</html>
