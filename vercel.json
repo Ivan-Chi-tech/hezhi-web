@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/dl/:path*",
+      "destination": "https://raw.githubusercontent.com/Ivan-Chi-tech/hezhi-files/main/:path*"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 const LIBRARY = {
- "base": "https://raw.githubusercontent.com/Ivan-Chi-tech/hezhi-files/main/",
+ "base": "https://www.hezhiyoujing.fun/dl/",
  "groups": [
   "基础与通识",
   "工程基础",
