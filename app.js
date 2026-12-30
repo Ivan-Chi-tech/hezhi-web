@@ -55,6 +55,11 @@ function item(f) {
   download.href = url + (base.startsWith('https://') ? '?download=1' : '')
   download.download = name
   actions.append(download)
+  // 记录下载和预览次数；统计脚本加载失败时不影响使用
+  for (const link of actions.children) {
+    link.addEventListener('click', () =>
+      window.umami?.track(link.textContent, {file:f.file, subject:f.subject}))
+  }
   row.append(badge,info,actions)
   return row
 }
