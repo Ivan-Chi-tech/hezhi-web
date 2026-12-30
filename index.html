@@ -149,6 +149,11 @@ h1{margin:0;font-size:clamp(52px,9vw,88px);letter-spacing:.06em;line-height:1.15
   h1{font-size:clamp(48px,15vw,66px)}
   .tagline{font-size:20px}
 }
+.rate{margin-top:28px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--paper);text-align:center}
+.rate p{margin:0 0 12px;font-weight:700}
+.rate button{margin:0 4px}
+.rate button[aria-pressed="true"]{border-color:var(--teal);background:var(--aqua);color:var(--teal-dark)}
+.rate button:disabled{cursor:default}
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="261fdb99-5562-4773-bdfd-df87f4117953"></script>
 </head>
@@ -202,6 +207,10 @@ h1{margin:0;font-size:clamp(52px,9vw,88px);letter-spacing:.06em;line-height:1.15
     </div>
     <button id="more" type="button" hidden>加载更多资料</button>
   </section>
+  <section class="rate" aria-label="评价本站">
+    <p id="rate-text" aria-live="polite">这个资料库对你有帮助吗？</p>
+    <div><button type="button" data-rate="喜欢">👍 好用</button> <button type="button" data-rate="不喜欢">👎 不好用</button></div>
+  </section>
 </main>
 <footer>
   <div class="wrap">资料仅供学习交流，请勿用于商业用途。涉及版权问题请联系维护者删除，<a href="mailto:1730793166@qq.com">1730793166@qq.com</a></div>
@@ -210,5 +219,26 @@ h1{margin:0;font-size:clamp(52px,9vw,88px);letter-spacing:.06em;line-height:1.15
 <script src="app.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script>
+(() => {
+  const buttons = document.querySelectorAll('[data-rate]')
+  const show = choice => {
+    buttons.forEach(b => { b.disabled = true; b.setAttribute('aria-pressed', b.dataset.rate === choice) })
+    document.getElementById('rate-text').textContent = '已收到你的评价，谢谢！'
+  }
+  try { const old = localStorage.getItem('hezhi-rate'); if (old) show(old) } catch (e) {}
+  buttons.forEach(b => b.onclick = () => {
+    const text = document.getElementById('rate-text')
+    if (!window.umami) { text.textContent = '暂时无法提交，请稍后再试'; return }
+    window.umami.track('评价', {choice:b.dataset.rate})
+    // Vercel 免费版没有自定义事件：短暂切换网址，记一次虚拟页面访问
+    const back = location.pathname + location.search + location.hash
+    history.pushState(null, '', b.dataset.rate === '喜欢' ? '/rate-like' : '/rate-dislike')
+    setTimeout(() => history.replaceState(null, '', back), 500)
+    try { localStorage.setItem('hezhi-rate', b.dataset.rate) } catch (e) {}
+    show(b.dataset.rate)
+  })
+})()
+</script>
 </body>
 </html>
