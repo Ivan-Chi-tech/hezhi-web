@@ -163,7 +163,7 @@ h1{margin:0;font-size:clamp(52px,9vw,88px);letter-spacing:.06em;line-height:1.15
 .file-badge--zip{border-color:#8a6410;background:#8a6410;color:#fff}
 .file-badge--other{border-color:#566479;background:#566479;color:#fff}
 </style>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="261fdb99-5562-4773-bdfd-df87f4117953"></script>
+<script defer src="/stats/script.js" data-host-url="/stats" data-website-id="261fdb99-5562-4773-bdfd-df87f4117953"></script>
 </head>
 <body>
 <header class="hero">
@@ -236,9 +236,7 @@ h1{margin:0;font-size:clamp(52px,9vw,88px);letter-spacing:.06em;line-height:1.15
   }
   try { const old = localStorage.getItem('hezhi-rate'); if (old) show(old) } catch (e) {}
   buttons.forEach(b => b.onclick = () => {
-    const text = document.getElementById('rate-text')
-    if (!window.umami) { text.textContent = '暂时无法提交，请稍后再试'; return }
-    window.umami.track('评价', {choice:b.dataset.rate})
+    window.umami?.track('评价', {choice:b.dataset.rate})
     // Vercel 免费版没有自定义事件：短暂切换网址，记一次虚拟页面访问
     const back = location.pathname + location.search + location.hash
     history.pushState(null, '', b.dataset.rate === '喜欢' ? '/rate-like' : '/rate-dislike')

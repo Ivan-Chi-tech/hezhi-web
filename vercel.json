@@ -3,6 +3,14 @@
     {
       "source": "/dl/:path*",
       "destination": "https://raw.githubusercontent.com/Ivan-Chi-tech/hezhi-files/main/:path*"
+    },
+    {
+      "source": "/stats/script.js",
+      "destination": "https://cloud.umami.is/script.js"
+    },
+    {
+      "source": "/stats/api/send",
+      "destination": "https://gateway.umami.is/api/send"
     }
   ],
   "headers": [
