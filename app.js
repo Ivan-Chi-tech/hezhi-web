@@ -27,7 +27,10 @@ function item(f) {
   const name = f.file.split('/').pop()
   const extension = name.includes('.') ? name.split('.').pop().toUpperCase().slice(0,6) : 'FILE'
   const badge = element('span',extension)
-  badge.className = 'file-badge'
+  const kinds = {pdf:/^PDF$/, word:/^(DOC|DOCX|WPS)$/, excel:/^(XLS|XLSX|CSV|ET)$/, ppt:/^(PPT|PPTX|DPS)$/,
+    image:/^(PNG|JPG|JPEG|GIF|WEBP|BMP)$/, video:/^(MP4|MOV|WEBM|AVI)$/, zip:/^(ZIP|RAR|7Z)$/}
+  const kind = Object.keys(kinds).find(k => kinds[k].test(extension)) || 'other'
+  badge.className = 'file-badge file-badge--' + kind
   badge.setAttribute('aria-hidden','true')
   const info = element('div','')
   info.className = 'resource__info'
